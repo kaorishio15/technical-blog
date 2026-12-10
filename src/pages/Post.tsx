@@ -35,11 +35,7 @@ export default function Post() {
         </p>
         <h1 className="mt-4 text-4xl leading-tight font-extrabold">{post.title}</h1>
         <p className="mt-4 text-lg text-ink-soft">{post.description}</p>
-        <Cover
-          src={post.cover}
-          alt=""
-          className="mt-8 aspect-[16/8] w-full"
-        />
+        <Cover src={post.cover} alt="" className="mt-8" />
         <div className="prose prose-lg mt-10 max-w-none prose-headings:font-sans prose-headings:font-bold prose-a:text-accent prose-p:text-ink-soft">
           <PostContent />
         </div>

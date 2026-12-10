@@ -32,16 +32,11 @@ export default function Home() {
   return (
     <main className="pb-20">
       {featuredPost && selectedCategory === "None" && (
-        <section className="relative">
-          <div className="relative h-[420px] overflow-hidden md:h-[500px]">
-            <div className="absolute inset-y-0 left-0 z-10 w-[22%] bg-charcoal md:w-[28%]" />
-            <Cover
-              src={featuredPost.cover}
-              alt=""
-              className="absolute inset-0 h-full w-full"
-            />
-            <div className="relative z-20 mx-auto flex h-full max-w-6xl items-center px-6">
-              <article className="max-w-md bg-paper p-8 shadow-sm md:ml-10 md:p-10">
+        <section className="border-b border-black/5 bg-cream-deep">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 py-10 md:flex-row md:items-center md:gap-12">
+            <Cover src={featuredPost.cover} alt="" className="shrink-0" />
+            <div className="w-full max-w-md">
+              <article className="bg-paper p-8 shadow-sm md:p-10">
                 <p className="text-[11px] font-medium tracking-[0.14em] text-ink-soft uppercase">
                   {formatPostDate(featuredPost.date)}
                   <span className="mx-2 text-accent">|</span>
