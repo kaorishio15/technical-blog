@@ -1,0 +1,227 @@
+---
+title: "The Hidden Risks of CI/CD: The ChainDrop npm Attack"
+description: >-
+  What I learned about CI/CD security, cloud credentials, and software supply chain attacks from the
+  ChainDrop npm incident.
+date: "2026-10-03"
+category: "Cybersecurity"
+tags:
+  - Cybersecurity
+  - CI/CD
+  - Cloud Security
+  - Supply Chain Security
+  - DevSecOps
+cover: "https://plus.unsplash.com/premium_photo-1767938679286-a5e8e36b4176?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+staffPick: true
+---
+
+
+As someone who spends a lot of time building software, working with GitHub, and deploying
+applications, I've become increasingly interested in what happens behind the scenes when code moves
+from a developer's computer to production. One part of that process is **CI/CD (Continuous
+Integration and Continuous Delivery/Deployment)**. These pipelines automate tasks such as installing
+dependencies, running tests, building applications, and deploying code.
+However, they also have access to something extremely valuable: **credentials**. API keys, cloud
+access tokens, GitHub tokens, and deployment credentials are often required for automated workflows
+to function. If an attacker compromises a dependency or a CI/CD environment, those credentials can
+become an entry point into an organization's infrastructure.
+
+This became particularly interesting to me when I learned about the **ChainDrop npm supply chain
+attack** in August 2026. The incident demonstrated how a compromised open-source dependency could do
+much more than introduce malicious code into an application. It could also steal developer
+credentials, compromise CI/CD environments, and potentially reach cloud infrastructure.
+It made me think about one important question:
+**How secure is the process that takes our code from development to production?**
+
+You can read
+[Microsoft's technical investigation](https://www.microsoft.com/en-us/security/blog/2026/08/04/chaindrop-supply-chain-compromise-anatomy-self-propagating-worm/)
+and
+[Palo Alto Networks Unit 42's analysis](https://unit42.paloaltonetworks.com/chaindrop-npm-worm-analysis/).
+
+## What is CI/CD, and why does it matter?
+Before looking at the attack, it helps to understand what CI/CD actually does. **Continuous
+Integration (CI)** automates the process of integrating code changes into a shared repository.
+Whenever developers push code or create pull requests, automated workflows can run tests and verify
+that the application builds successfully. **Continuous Delivery and Continuous Deployment (CD)**
+extend this process by automating how applications are prepared and released.
+A simplified workflow looks like this:
+
+**Developer → GitHub Repository → CI/CD Pipeline → Build and Test → Deployment → Production**
+
+For example, whenever I push a change to a React application, GitHub Actions can automatically
+install dependencies, run tests, and trigger a deployment. This makes development faster, but it
+also introduces security considerations.
+CI/CD pipelines often require access to GitHub tokens, cloud credentials, database connection
+strings, and API keys. If malicious code executes inside a workflow, it may be able to access
+resources that the workflow itself is authorized to use.
+
+**The pipeline is not just building software. It is also operating with permissions that attackers
+may want to exploit.**
+
+## What happened in the ChainDrop npm attack?
+
+In August 2026, security researchers identified a large-scale npm supply chain attack involving a
+self-propagating worm known as **ChainDrop**, associated with the Shai-Hulud malware family. The
+campaign involved compromised npm package maintainer credentials and malicious releases of
+legitimate JavaScript packages. According to Microsoft's investigation, more than 400 npm packages
+were affected.
+What made the attack particularly concerning was how the malicious code executed. The attackers
+introduced malicious npm lifecycle scripts, specifically `preinstall` hooks, into affected package
+releases.
+
+For example, a package could contain:
+
+```json
+{
+  "scripts": {
+    "preinstall": "node setup.mjs"
+  }
+}
+```
+
+This script runs automatically during dependency installation. That means when a developer or
+automated workflow runs:
+
+```bash
+npm install
+```
+
+the malicious code can execute before the application even starts.
+
+In the ChainDrop campaign, the payload was designed to search for sensitive information, including
+developer credentials and cloud access tokens. This meant that simply installing an affected
+dependency could expose a developer workstation or CI/CD environment to compromise.
+
+## How did the attack put cloud credentials at risk?
+This is where the incident becomes especially interesting from a cloud security perspective. Imagine
+a GitHub Actions workflow that builds and deploys an application to AWS. To perform the deployment,
+the workflow needs credentials that allow it to access cloud resources.
+The process might look like this:
+
+**Compromised npm package → CI/CD execution → Credential theft → Cloud access**
+
+If malicious code executes during the build process, it may be able to access credentials available
+to that workflow. Palo Alto Networks Unit 42 also documented ChainDrop's ability to extract
+temporary credentials from GitHub Actions runner memory.
+This is important because credentials are not necessarily exposed only through files or environment
+variables. They can also exist temporarily in memory while applications and workflows are running.
+
+Why are these credentials so valuable?
+
+Cloud credentials represent permissions to interact with infrastructure. Depending on their assigned
+privileges, they might allow access to storage buckets, databases, deployment environments, or other
+cloud services. A compromised dependency can therefore become much more than an application-level
+security issue. It can become an entry point into an organization's broader infrastructure.
+
+## How can developers protect their CI/CD pipelines?
+One of the biggest lessons I took away from this incident is that CI/CD security should be part of
+everyday software development. There are several practices that can help reduce these risks.
+
+### 1. Secure third-party dependencies
+
+Open-source dependencies make development faster, but installing a package means trusting the code
+it contains. Developers should:
+
+- Pin known-good dependency versions.
+- Commit and review lockfiles such as `package-lock.json`.
+- Monitor dependency vulnerabilities and security advisories.
+- Review unexpected dependency changes.
+- Use automated dependency scanning tools.
+
+ChainDrop demonstrates that even established packages can become compromised when maintainers'
+publishing credentials are stolen.
+
+### 2. Protect credentials and secrets
+
+Secrets should never be hardcoded into source code or committed to repositories. Instead, developers
+should use secret-management solutions and CI/CD platform secret storage.
+However, storing a secret securely does not automatically protect it from malicious code executing
+inside a workflow that can access it. Developers should also limit which workflows can access
+production credentials, rotate potentially exposed secrets, and prefer short-lived credentials over
+permanent access keys.
+
+### 3. Apply least privilege
+
+The principle of **least privilege** means that every user, application, and automated process
+should receive only the permissions necessary to perform its task. For example, a GitHub Actions
+workflow that runs unit tests should not automatically have permission to deploy to production.
+GitHub Actions supports explicitly defining workflow permissions:
+
+```yaml
+permissions:
+  contents: read
+```
+
+This limits the workflow's GitHub token to reading repository contents.
+For cloud deployments, developers can also use **OpenID Connect (OIDC)** to exchange trusted
+identity tokens for temporary cloud credentials instead of storing long-lived AWS access keys
+directly in GitHub secrets. However, OIDC trust policies must still be configured carefully to
+restrict which repositories and workflows can access cloud resources.
+
+### 4. Monitor pipeline activity
+
+Security does not stop when a workflow successfully completes. Organizations should monitor for
+unusual outbound network connections, unexpected cloud access, unauthorized package publishing, and
+suspicious changes to repositories or workflows.
+If a build runner suddenly starts communicating with unfamiliar external services, that behavior
+should be investigated.
+
+## Why should software developers care?
+
+Before learning more about CI/CD security, I mostly thought of deployment pipelines as tools that
+automated repetitive development tasks. I understood that GitHub Actions could run tests, build
+applications, and trigger deployments, but I had not thought as much about the security implications
+of the environment in which those operations take place.
+ChainDrop changed how I think about that process. As developers, we regularly interact with
+third-party dependencies, APIs, deployment platforms, and cloud services. Every one of these
+components introduces some level of trust.
+When we install a dependency, we trust its code. When we configure a workflow, we trust the actions
+and scripts it executes. When we provide cloud credentials, we trust that the workflow will use them
+appropriately.
+But what happens when one of those trusted components becomes compromised?
+I think understanding CI/CD security is becoming an increasingly important skill for software
+engineers. It is not enough to write code that works. We also need to understand how that code is
+built, what dependencies it relies on, and what permissions its environment has. These concepts are
+particularly valuable for developers interested in cloud engineering, backend development, and
+DevOps.
+
+## What does this mean for cybersecurity?
+
+From a cybersecurity perspective, ChainDrop demonstrates how **software supply chain security,
+identity security, and cloud security are interconnected**. Traditional security approaches often
+focus on protecting production environments. However, incidents like this show that attackers may
+target the systems responsible for building and deploying software in the first place.
+Security teams need to consider questions such as:
+
+- What credentials are available to our CI/CD runners?
+- Which cloud resources can those credentials access?
+- How do we verify the integrity of third-party dependencies?
+- Can we detect suspicious activity within automated workflows?
+- What happens if a developer or publishing account is compromised?
+
+This is where DevSecOps becomes important. Security should be integrated throughout the software
+development lifecycle rather than treated as a final step before deployment.
+
+## Final thoughts
+
+The biggest lesson I took away from the ChainDrop attack is that **the software development pipeline
+is part of the security perimeter**. We often focus on securing the application itself, but the
+process used to build, test, and deploy that application deserves just as much attention.
+A dependency can execute malicious code before an application even starts. A CI/CD runner can
+contain credentials that provide access to cloud infrastructure. A compromised publishing account
+can introduce malicious code into software that developers already trust.
+As developers, we rely on automation to make our work faster and more efficient. As cybersecurity
+professionals, we need to understand how that same automation can introduce risk when permissions,
+credentials, and dependencies are not properly secured.
+For me, this incident is a reminder that **security cannot be added only after software has been
+built. It needs to be considered throughout the entire development lifecycle.**
+
+---
+
+## Further reading
+
+- [Microsoft: ChainDrop Supply Chain Compromise](https://www.microsoft.com/en-us/security/blog/2026/08/04/chaindrop-supply-chain-compromise-anatomy-self-propagating-worm/)
+- [Palo Alto Networks Unit 42: ChainDrop Analysis](https://unit42.paloaltonetworks.com/chaindrop-npm-worm-analysis/)
+- [GitHub: Security Hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
+- [GitHub: OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect)
+- [npm: Scripts and Lifecycle Events](https://docs.npmjs.com/cli/using-npm/scripts)

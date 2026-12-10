@@ -1,0 +1,214 @@
+---
+title: "Small Business Security: Understanding Risk Beyond the Technical Side"
+description: >-
+  A hands-on cybersecurity assessment taught me that identifying security risks is only half the
+  challenge. The other half is finding solutions that businesses can realistically adopt.
+date: "2026-11-25"
+category: "Cybersecurity"
+tags:
+  - Cybersecurity
+  - Risk Management
+  - Small Business Security
+  - MFA
+  - Security Awareness
+cover: >-
+  https://images.unsplash.com/photo-1705234384936-b75956114126?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D
+staffPick: false
+---
+
+
+One of the most interesting parts of studying cybersecurity is learning how security practices work
+outside of a classroom environment. It is one thing to identify vulnerabilities in a theoretical
+scenario, but it is another to understand how an actual business manages its technology, evaluates
+risk, and makes decisions about security.
+
+For one of my assignments in **CSCE 477: Cybersecurity Risk Management** at Texas A&M University, my
+team had the opportunity to work with a small environmental consulting business. We met with a
+company representative to learn about its technology infrastructure, identify potential
+cybersecurity risks, and develop recommendations to improve its security posture. We later followed
+up to discuss which recommendations the company had decided to implement.
+
+**What happens when a business understands its cybersecurity risks but decides that addressing them
+is not its immediate priority?**
+
+That question became one of my biggest takeaways from this experience.
+
+## Understanding a Small Business's Technology Infrastructure
+
+During our initial assessment, we learned how the business used technology to support its daily
+operations. Employees relied on company laptops and tablets, while important business documents were
+stored on a centralized server managed by an external IT provider. Email was also a major part of
+the company's operations, serving as the primary method of communication with clients and other
+organizations.
+
+An external IT provider handled much of the company's technology management, including software
+updates, account management, and technical support. Employees also received annual phishing
+awareness training. Although these practices provided a foundation for security, we identified
+several areas where the company's existing protections could be improved.
+
+One important lesson was that having an IT provider does not necessarily mean every cybersecurity
+risk has been addressed. Businesses still need to understand their security controls, evaluate
+whether those controls are sufficient, and ensure that important recovery procedures are actually
+tested.
+
+## Identifying Cybersecurity Risks
+
+After learning about the company's infrastructure, our team identified three areas that deserved
+further attention: authentication, email security, and data backup and recovery.
+
+### 1. Lack of Multi-Factor Authentication
+
+One of the first issues we identified was that employees accessed company accounts using only
+usernames and passwords. Without multi-factor authentication (MFA), a compromised password could
+provide an attacker with an opportunity to access company resources.
+
+We recommended enabling MFA, particularly for email accounts and systems containing sensitive
+business information. We also suggested considering authentication applications or physical security
+keys to accommodate different employee preferences.
+
+MFA is a relatively straightforward security measure, but it adds an important layer of protection.
+Even if an attacker obtains an employee's password, they would still need to complete another
+authentication step to gain access.
+
+### 2. Email Spoofing and Phishing
+
+Another concern was the company's exposure to email spoofing and phishing. Since email was used so
+frequently for external communication, impersonation could create opportunities for attackers to
+send fraudulent messages or deceive employees and business contacts.
+
+We recommended reviewing the company's SPF, DKIM, and DMARC configurations. These email
+authentication mechanisms help receiving mail servers verify whether messages are authorized to come
+from a particular domain.
+
+Our recommendation was to initially configure DMARC in monitoring mode so the business could
+identify authentication issues without immediately affecting legitimate email delivery. After
+reviewing the results and resolving configuration problems, the company could gradually move toward
+stricter policies that quarantine or reject unauthenticated messages.
+
+### 3. Data Backup and Recovery
+
+Our third concern involved the company's centralized server, which stored important business
+documents and project information. Although the server was essential to daily operations, we did not
+initially have confirmation that its backup and recovery procedures had been tested.
+
+A ransomware attack, hardware failure, or accidental deletion could make important files
+inaccessible. Having backups is important, but businesses also need to know whether those backups
+can actually be restored.
+
+We recommended confirming that critical files were backed up regularly, ensuring that backups were
+protected against ransomware, and periodically testing file restoration. We also suggested
+developing a disaster recovery plan that outlined how the business would restore important systems
+and data following an incident.
+
+## When Recommendations Meet Real-World Business Decisions
+
+During our follow-up assessment, we learned that the company's leadership had reviewed our
+recommendations and decided which actions were realistic for its operations.
+
+The results were not exactly what I initially expected.
+
+**Multi-Factor Authentication: Not Implemented**
+
+The company ultimately decided against implementing MFA. Its leadership was concerned that many
+employees were not particularly comfortable with technology and that introducing another
+authentication step would require additional training and potentially frustrate employees.
+
+I was surprised by this decision because MFA is something I use almost daily. Between university
+platforms, email accounts, and other services, completing an additional authentication step has
+become a normal part of my online activities. I initially viewed MFA as a basic security practice
+that most organizations should already have in place.
+
+However, I had to recognize that my experience was not necessarily representative of the employees
+at this business. A security measure that feels routine to someone who regularly works with
+technology might create additional challenges for someone who does not.
+
+**Email Authentication: In Progress**
+
+The company was more receptive to our recommendation regarding email security, particularly because
+its leadership had been the target of impersonation attempts.
+
+The business asked its IT provider to investigate its email authentication configurations and began
+monitoring DMARC reports for potential issues. Once the configuration had been reviewed and any
+problems addressed, the company planned to move toward a stricter policy that would quarantine
+noncompliant messages.
+
+This was an example of how an existing business concern can influence the prioritization of
+cybersecurity improvements. Since email impersonation had already affected the company, leadership
+had a more immediate reason to address the issue.
+
+**Data Backup and Recovery: Partially Addressed**
+
+We also learned that the company's centralized server was backed up daily to an offsite server
+managed by its IT provider. This was reassuring because it meant that important business files were
+not stored in only one location.
+
+However, the restoration process had not been tested specifically for this business. Although the IT
+provider had experience restoring data for other clients, the company did not have a customized
+recovery process that had been validated against its own infrastructure.
+
+A general disaster recovery plan also existed, but it was not tailored to the company's complete
+technology environment. This highlighted an important distinction: having backups and a disaster
+recovery plan does not automatically mean a business is prepared to recover from an incident.
+
+## Connecting the Experience to My Own Work
+
+One part of this experience that stood out to me was how differently people can perceive the same
+security practice depending on their familiarity with technology.
+
+Through my involvement in the Student Engineers' Council (SEC), particularly with engineering
+student surveys, I have worked on creating and distributing surveys that collect feedback from
+students across the College of Engineering. We have used measures such as QR-code access and
+multi-factor authentication to help ensure that surveys are accessible while restricting
+participation to authorized respondents when necessary.
+
+Working on these surveys has made me more familiar with authentication and the balance between
+accessibility and security. For example, authentication can help prevent unauthorized participation,
+but it can also introduce friction for people who are unfamiliar with the process.
+
+This helped me better understand the company's concerns about implementing MFA. Although I still
+believe it is an important security control, I could relate to the challenge of introducing
+technology that employees may not be comfortable using.
+
+It also reinforced something I have learned through cybersecurity coursework: security is not simply
+about implementing as many controls as possible. Controls need to account for the people who will
+use them and the environment in which they operate.
+
+## What I Learned About Cybersecurity Risk Management
+
+Before this assignment, I primarily thought about cybersecurity assessments in terms of identifying
+vulnerabilities, evaluating their potential impact, and recommending appropriate controls. This
+experience showed me that the process is much more complicated when real business operations are
+involved.
+
+A recommendation can be technically sound but still be difficult to implement. Budget, employee
+experience, available resources, existing infrastructure, and business priorities can all influence
+whether leadership is willing to adopt a particular security measure.
+
+I was initially surprised that the company chose not to implement MFA, especially because it is a
+widely used security practice. However, understanding the reasoning behind that decision helped me
+recognize the importance of approaching cybersecurity from the client's perspective rather than
+assuming every organization can implement the same solutions.
+
+Another takeaway was the importance of understanding the available options. Even if a company cannot
+immediately adopt a recommendation, explaining alternative approaches and helping leadership
+understand the associated risks can still be valuable. A recommendation that is not feasible today
+may become a priority when the company's resources, infrastructure, or business needs change.
+
+## Final Thoughts
+
+This assignment gave me a better understanding of what cybersecurity can look like beyond technical
+assessments and classroom exercises. We were not simply identifying security weaknesses; we were
+communicating with a business, understanding its operations, explaining potential risks, and
+proposing improvements that could realistically fit its environment.
+
+It also helped me appreciate the consulting side of cybersecurity. Security professionals need to
+understand not only how to identify and address vulnerabilities, but also how to communicate their
+importance to people who may not have a technical background.
+
+**Ultimately, the strongest cybersecurity recommendation is not always the most advanced one. It is
+one that addresses a meaningful risk, fits the organization's circumstances, and has a realistic
+chance of being implemented.**
+
+As I continue learning about cybersecurity and risk management, I want to keep this experience in
+mind. Technical knowledge is important, but being able to understand an organization's needs,
+explain risks clearly, and work toward practical solutions is just as valuable.

@@ -1,0 +1,188 @@
+---
+title: "Thinking Like a Security Engineer While Building Software"
+description: >-
+  Reflections on secure software development, data privacy, and how building a
+  real-world survey analytics application changed my approach to application security.
+date: "2026-12-09"
+category: "Software Engineering"
+tags:
+  - Software Engineering
+  - Cybersecurity
+  - Secure Development
+  - Data Privacy
+  - Application Security
+  - DevSecOps
+cover: >-
+  https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D
+---
+
+<p style={{ fontSize: "0.6rem", color: "#888", textAlign: "center" }}>
+  Cover image from Unsplash
+</p>
+
+When building software, it's easy to measure success by functionality. Does the application work as
+expected? Can users navigate the interface? Are the features implemented correctly? Does the data
+display accurately?
+
+These are important questions, but they don't tell the whole story.
+
+An application can function exactly as intended and still expose sensitive information, introduce
+unnecessary security risks, or give users access to resources they shouldn't have. I've become
+increasingly interested in this distinction as I've worked on projects involving application
+development, data management, and cybersecurity.
+
+One thing I've learned is that **security shouldn't be treated as a final layer added after
+development. It should influence the decisions made throughout the software development lifecycle.**
+
+## Functionality Doesn't Guarantee Security
+
+One project that helped me better understand this was the Engineering Student Survey Explorer, a web
+application I co-developed with my fellow Legislation Co-Chair for the Student Engineers' Council
+(SEC) at Texas A&M University.
+
+As Legislation Co-Chairs, we wanted to improve how our committee analyzed Engineering Student Survey
+results. Previously, members had to work directly with spreadsheets, manually create charts in
+Excel, and transfer them into PowerPoint. This process was repetitive and could lead to
+inconsistencies in how results were analyzed and presented.
+
+We built the Survey Explorer to make that process more efficient and consistent. The application
+centralizes multiple years of survey results and allows committee members to filter responses,
+visualize data, compare academic years, and generate presentation slides using a standardized
+template.
+
+Our goal is to help committee members review and interpret survey results more effectively before
+assembling the annual presentation. The resulting presentation will be shared with College of
+Engineering administration, department heads, and faculty during the Spring 2027 semester.
+
+From a software engineering perspective, the application addressed a real operational problem. It
+streamlined data analysis, reduced repetitive work, and established a more consistent workflow for
+our committee.
+
+However, looking beyond functionality raised a different set of questions.
+
+The application handles survey responses that could contain sensitive information. Even when names
+are removed, free-text responses and small demographic groups could potentially reveal someone's
+identity. I also had to consider how the application served its underlying data, what access its API
+endpoints permitted, and how third-party integrations interacted with Google Drive.
+
+For example, filtering information in the interface doesn't necessarily restrict access to the
+underlying data. If an application loads an entire dataset into the browser, hiding certain columns
+or filtering responses only changes what appears on the screen. It doesn't prevent someone from
+accessing the original data.
+
+This distinction reinforced an important principle: **security controls must be enforced at the
+appropriate architectural level, not just through the user interface.**
+
+## Security Starts With Architecture
+
+This experience changed how I think about application architecture.
+
+When designing an application, it's tempting to focus primarily on the user experience and the
+features that need to be implemented. However, architectural decisions also determine how
+information is accessed, processed, and protected.
+
+For the Survey Explorer, one important consideration was the difference between a private
+application for committee members and a public-facing application for viewing aggregated survey
+results.
+
+These two use cases have fundamentally different access requirements.
+
+A private application may need access to individual survey responses, administrative functionality,
+and integrations with external services. A public application, on the other hand, should only expose
+information that has been reviewed and approved for publication.
+
+This led me to consider a more secure approach: separating the private application from the public
+version and generating a separate dataset containing only pre-aggregated survey results.
+
+Instead of relying on interface-level restrictions, the public application would receive only the
+information it actually needs.
+
+This is an example of the principle of least privilege: users and systems should only have access to
+the resources necessary for their intended purpose.
+
+It also demonstrates why security decisions need to happen before deployment rather than after an
+application has already been built.
+
+## Data Privacy Is More Than Removing Names
+
+Another important lesson was understanding how seemingly anonymous information can still reveal
+someone's identity.
+
+Removing names and other direct identifiers doesn't automatically make a dataset anonymous.
+
+Consider a survey containing responses from students across different majors, campuses, and class
+years. Even without names, a combination of attributes could make a particular respondent
+identifiable, especially when a group is very small.
+
+Free-text responses introduce additional challenges. Someone might unintentionally mention a
+specific course, organization, experience, or other identifying detail in an open-ended answer.
+
+This is why data privacy requires more than simply removing identifying columns.
+
+For applications that display survey results, additional safeguards can include:
+
+- Aggregating individual responses before making data publicly accessible.
+- Suppressing results from groups that are too small.
+- Removing response identifiers, timestamps, and other unnecessary metadata.
+- Reviewing free-text responses before publication.
+- Limiting access to raw datasets based on user roles and permissions.
+
+These considerations are especially important when developing applications that handle student
+information, customer records, or other potentially sensitive datasets.
+
+## Building Security Into the Development Process
+
+Beyond data privacy, this project also made me think more carefully about how individual application
+components should be secured.
+
+For example, an API endpoint that communicates with an external AI service should not automatically
+accept unrestricted requests. It needs appropriate authentication, authorization, input validation,
+and protections against abuse.
+
+Similarly, third-party integrations should operate with only the permissions they need. An
+application that uses Google Drive to upload presentation slides shouldn't automatically require
+unrestricted access to every resource in a user's account.
+
+Other practices I've come to appreciate include:
+
+- Keeping API keys and credentials out of client-side code.
+- Using environment variables and secure secret management.
+- Enforcing authentication and authorization on the server.
+- Validating and sanitizing untrusted input.
+- Reviewing dependencies and monitoring for vulnerabilities.
+- Keeping sensitive data out of public repositories and deployment artifacts.
+
+Individually, these practices might seem like small implementation details. Collectively, they
+establish a much stronger security foundation.
+
+## Rethinking What It Means to Build Good Software
+
+Working on projects that combine software development and cybersecurity has gradually changed how I
+approach engineering problems.
+
+I no longer think about an application solely in terms of what it is supposed to do. I also consider
+what information it exposes, who can access its resources, how its components interact, and what
+could happen if something goes wrong.
+
+This doesn't mean every application needs an unnecessarily complicated security architecture. It
+means understanding the risks associated with the application and making intentional decisions to
+address them.
+
+Ultimately, building good software isn't just about creating something that works. It's about
+creating something that works reliably, protects the information it handles, and behaves responsibly
+when interacting with users and external systems.
+
+**Security isn't separate from software engineering. It's part of the responsibility that comes with
+building software.**
+
+---
+
+## Further Reading
+
+- [NIST: Secure Software Development Framework (SSDF)](https://csrc.nist.gov/projects/ssdf)
+- [OWASP: Top 10 Web Application Security Risks](https://owasp.org/www-project-top-ten/)
+- [NIST: Privacy Framework](https://www.nist.gov/privacy-framework)
+- [OWASP: Application Security Verification Standard][owasp-asvs]
+
+[owasp-asvs]:
+  https://owasp.org/www-project-application-security-verification-standard/

@@ -1,0 +1,202 @@
+---
+title: "Version Control: Understanding Git Beyond Add, Commit, and Push"
+description: >-
+  Building a point-of-sale system with a team taught me that Git is more than a
+  way to save code. It helps developers maintain a shared product as everyone
+  continues to make changes.
+date: "2026-12-09"
+category: "Software Engineering"
+tags:
+  - Git
+  - Version Control
+  - GitHub
+  - Software Engineering
+  - Collaboration
+cover: "https://images.unsplash.com/photo-1591608516485-a1a53df39498?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+staffPick: false
+---
+
+One of my biggest learning experiences this semester was understanding what software development
+looks like when a codebase is no longer just my own. I had previously built personal projects and
+collaborated with others during hackathons. While those experiences taught me how to develop
+features and get applications working, they did not fully prepare me for maintaining a product that
+multiple people continuously work on over several months.
+
+For **CSCE 331: Foundations of Software Development at Texas A&M University**, I worked as a
+full-stack developer on a team of four building a point-of-sale system for our imaginary boba shop,
+Taelung Tea. The application needed to support customers placing drink orders, cashiers processing
+transactions, and managers overseeing the menu, inventory, and sales records. We used React,
+Express, and PostgreSQL to build three connected interfaces that shared the same underlying data.
+
+Unforunately, I cannot share the source code because it is hosted in the university's GitHub Classroom 
+repository, but you can still look at the deployed application here:
+[live site](https://project3-squad-63.onrender.com/).
+
+**What does it take to keep a codebase organized and maintainable when an entire team is working on
+it throughout a semester?**
+
+Before taking this course, the Git commands I was most familiar with were `git add`, `git commit`,
+and `git push`. Throughout the semester, I learned that using Git collaboratively involves much more
+than saving and sharing code. It requires managing changes, coordinating with teammates, and
+understanding how individual contributions fit into the larger application.
+
+## One Product, Three Interfaces
+
+Taelung Tea offers customizable drinks, so the business needs to keep customer orders and ingredient
+information consistent. Our application brought these operations together through a central portal
+with three interfaces: a manager dashboard, cashier screen, and customer kiosk. I was primarily
+responsible for the portal hub and customer kiosk, along with the initial version of the manager
+dashboard.
+
+On the customer kiosk, I developed the navigation bar, category sidebar, menu, and drink
+customization page. I also implemented features such as frozen drink options, multiple drink
+categories, and support for drinks served hot, cold, or both. These changes needed to remain
+consistent across the kiosk, manager menu editor, and cashier register. I also integrated the
+custom-drink builder into the kiosk and adjusted how selected options and pricing appeared on the
+cashier screen.
+
+One of the more challenging parts of the project was connecting the React frontend to PostgreSQL
+through Express. The frontend sends requests to the backend API, which processes them and executes
+the appropriate database queries. I implemented this connection to retrieve the active menu and
+stored database credentials in an environment file rather than committing them to the repository.
+This was my first experience connecting the frontend, backend, and database as part of the same
+feature. It also reinforced an important security practice: sensitive information, such as database
+credentials, should never be committed to a shared repository.
+
+Beyond functionality, I worked on making the kiosk more accessible and user-friendly. I improved
+contrast, adjusted the layout for different browser zoom levels, kept important ordering controls
+accessible while scrolling, and added an on-screen keyboard for drink searches and gift card
+numbers. I also improved screen reader navigation and corrected Japanese translations.
+
+Deployment introduced additional challenges. When the application reached Open-Meteo API rate
+limits, I adjusted the implementation so the forecast could still load. This showed me that
+developing an application involves more than making features work locally; they also need to
+function reliably in a deployed environment.
+
+Since many of these features involved files and components that other teammates also needed to
+modify, coordinating changes became an important part of my work.
+
+## A Semester of Collaborative Development
+
+Unlike a short hackathon or an individual project, this course required us to continuously develop
+an application while collaborating with teammates working on the same codebase.
+
+We created user stories, assigned responsibilities, and tracked progress through product and sprint
+backlogs in Jira. We also conducted user studies and incorporated feedback into later development
+cycles. Jira helped us organize what needed to be built, while Git tracked the actual code changes.
+
+The two tools complemented each other. Jira documented tasks and progress, while Git recorded
+modifications through commits, branches, pull requests, and merges. Using both gave us a clearer
+picture of our development process. A week with fewer commits did not necessarily mean less work;
+someone might have been developing a complicated feature, improving accessibility, or resolving a
+merge conflict.
+
+User feedback also meant that our code was constantly evolving. Rather than always building entirely
+new features, we often revisited existing screens, components, and backend routes. As more teammates
+depended on those shared resources, coordinating changes became increasingly important.
+
+## Understanding Git in Practice
+
+Git is a version control system that tracks changes to a project over time. It allows developers to
+compare modifications, review previous versions, and recover earlier states when necessary. In a
+team environment, it provides a shared history of how an application has evolved.
+
+In our project, the `main` branch represented the current shared version of the application.
+Developers used separate branches to work on features and fixes before those changes were reviewed
+and incorporated into `main`.
+
+### Branching
+
+A branch is an independent line of development within a repository. Instead of making every change
+directly to `main`, I could create a separate branch for a kiosk feature while my teammates
+continued working on the cashier and manager interfaces. This allowed us to work in parallel without
+disrupting the shared application.
+
+Branching was particularly useful when features overlapped. For example, changes to drink categories
+needed to appear consistently across the kiosk, manager menu editor, and cashier register. Although
+these were separate interfaces, they relied on the same underlying drink information. Branches
+allowed us to develop these features independently before bringing everything together.
+
+### Pull Requests
+
+A pull request is a proposal to merge changes from one branch into another, usually `main`. On
+GitHub, it also gives teammates an opportunity to review changes before they become part of the
+shared codebase. The difference view shows which files were modified, while the description explains
+the purpose of those changes.
+
+As the project progressed, I became more intentional about communicating when I was opening pull
+requests and preparing to merge into `main`. I wanted teammates to understand what I was changing
+rather than discover unexpected modifications the next time they pulled from the repository.
+
+Pull requests also helped me become more comfortable reviewing code I had not written myself. Before
+extending a teammate's component or API route, I often needed to understand how its props, data, and
+backend requests worked together. Reviewing changes gave me a better understanding of how different
+parts of the application connected.
+
+### Merging and Merge Conflicts
+
+Merging combines changes from one branch into another. When developers modify different parts of a
+project, Git can often combine those changes automatically. However, when multiple branches modify
+the same lines, Git may not know which version to preserve. This creates a merge conflict that
+requires developers to review and resolve the competing changes.
+
+In our project, conflicts frequently occurred in shared files such as the application router,
+Express server, and layout styles. Although the kiosk, cashier register, and manager portal were
+separate interfaces, they relied on many of the same resources. Multiple developers modifying routes
+or backend functionality could easily create overlapping changes.
+
+I learned that a merge conflict does not necessarily mean someone made a mistake. Often, it simply
+means two developers made valid changes in the same part of the codebase. The challenge is
+understanding what each change accomplishes and preserving the necessary functionality from both
+sides.
+
+If I were continuing this project, I would make a greater effort to pull the latest changes from
+`main` before modifying shared files. I would also encourage teammates to communicate more clearly
+about who is working on particularly sensitive files. Identifying conflicts early makes them easier
+to resolve while the changes are still small and everyone remembers the reasoning behind them.
+
+## Communication Beyond the Code
+
+One of the biggest skills I developed during this project was learning to communicate my work before
+it affected someone else's development process.
+
+At the beginning of the semester, I sometimes treated a completed feature as sufficient evidence of
+progress. If the kiosk menu worked on my machine, I felt that I had accomplished what I needed to
+do. However, teammates also need to know which components or routes are being modified and whether
+those changes could interfere with their own work.
+
+Over time, I became more specific when discussing my progress. I communicated which pages I was
+working on, which shared routes I planned to modify, and when I intended to merge changes. I also
+learned to ask questions earlier when extending components or backend features developed by someone
+else.
+
+Our peer evaluations reinforced the importance of looking beyond individual responsibilities. A
+commit history does not always reflect the full amount of work someone contributes. Accessibility
+improvements, debugging, and resolving complicated merge conflicts can take significant time without
+producing many visible commits.
+
+I also realized that Jira and pull requests could not replace direct communication. In future
+projects, I would make a greater effort to document important changes to shared components and API
+routes so other developers can understand how to extend them. User studies reinforced this lesson as
+well: feedback about usability and accessibility had to move from our observations into the backlog
+and eventually into development. Collaboration was not just about dividing tasks; it was about
+making sure everyone's work fit together.
+
+## Final Thoughts
+
+This project was my first experience working on a codebase with teammates over an entire semester.
+It challenged me to think beyond the individual features I was responsible for and understand how a
+React frontend, Express API, and PostgreSQL database worked together as one application.
+
+I started the semester knowing how to save and push my own code. By the end, I had a much better
+understanding of how to develop features on separate branches, review changes through pull requests,
+resolve merge conflicts, and communicate with teammates throughout development.
+
+**Git is important because software development is a collaborative process. It allows developers to
+work independently while maintaining a shared understanding of how an application is built, how it
+changes, and how new contributions fit into the larger project.**
+
+In future team projects, I want to be more proactive about pulling the latest changes before editing
+shared files and documenting components or routes that other developers may need to extend.
+Ultimately, this project taught me that being a good developer is not just about writing code that
+works. It is also about writing code that other people can understand, maintain, and build upon.
