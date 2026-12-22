@@ -30,3 +30,12 @@ body {
 #root {
   min-height: 100vh;
 }
+
+@keyframes featured-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
