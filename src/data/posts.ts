@@ -55,8 +55,12 @@ export const posts: Post[] = Object.entries(postModules)
   })
   .sort((a, b) => (a.date < b.date ? 1 : -1));
 
-export const featuredPost =
-  posts.find((post) => post.featured) ?? posts[0];
+const markedFeatured = posts.filter((post) => post.featured);
+
+export const featuredPosts =
+  markedFeatured.length > 0 ? markedFeatured : posts.slice(0, 5);
+
+export const featuredPost = featuredPosts[0];
 
 export const staffPicks = posts.filter((post) => post.staffPick);
 

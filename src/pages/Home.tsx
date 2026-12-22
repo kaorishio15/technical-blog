@@ -1,22 +1,26 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
-import { posts, featuredPost } from "../data/posts";
+import { posts, featuredPosts } from "../data/posts";
 import PostCard from "../components/PostCard";
-import Cover from "../components/Cover";
-import { formatPostDate } from "../lib/dates";
+import FeaturedCarousel from "../components/FeaturedCarousel";
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string>("None");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  // Extract all categories dynamically from posts
-  const categories = useMemo(() => {
-    const set = new Set<string>();
+  const { categories, topics } = useMemo(() => {
+    const categorySet = new Set<string>();
+    const topicSet = new Set<string>();
     posts.forEach((post) => {
-      if (post.category) set.add(post.category);
-      post.tags?.forEach((tag) => set.add(tag));
+      if (post.category) categorySet.add(post.category);
+      post.tags?.forEach((tag) => topicSet.add(tag));
     });
-    return Array.from(set);
+    const categories = Array.from(categorySet).sort((a, b) =>
+      a.localeCompare(b),
+    );
+    const topics = Array.from(topicSet)
+      .filter((tag) => !categorySet.has(tag))
+      .sort((a, b) => a.localeCompare(b));
+    return { categories, topics };
   }, []);
 
   // Filter posts based on selected category (None shows all posts)
@@ -31,38 +35,11 @@ export default function Home() {
 
   return (
     <main className="pb-20">
-      {featuredPost && selectedCategory === "None" && (
-        <section className="border-b border-black/5 bg-cream-deep">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 py-10 md:flex-row md:items-center md:gap-12">
-            <Cover src={featuredPost.cover} alt="" className="shrink-0" />
-            <div className="w-full max-w-md">
-              <article className="bg-paper p-8 shadow-sm md:p-10">
-                <p className="text-[11px] font-medium tracking-[0.14em] text-ink-soft uppercase">
-                  {formatPostDate(featuredPost.date)}
-                  <span className="mx-2 text-accent">|</span>
-                  Featured
-                  {featuredPost.category && (
-                    <>
-                      <span className="mx-2 text-accent">|</span>
-                      {featuredPost.category}
-                    </>
-                  )}
-                </p>
-                <h1 className="mt-4 text-3xl leading-tight font-extrabold md:text-4xl">
-                  <Link to={`/posts/${featuredPost.slug}`}>
-                    {featuredPost.title}
-                  </Link>
-                </h1>
-                <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                  {featuredPost.description}
-                </p>
-              </article>
-            </div>
-          </div>
-        </section>
+      {featuredPosts.length > 0 && selectedCategory === "None" && (
+        <FeaturedCarousel posts={featuredPosts} />
       )}
 
-      <section id="latest" className="mx-auto mt-16 max-w-6xl scroll-mt-8 px-6">
+      <section id="latest" className="mx-auto mt-6 max-w-6xl scroll-mt-20 px-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.22em] text-ink-soft uppercase">
@@ -73,6 +50,32 @@ export default function Home() {
 
           {/* View Controls: Grid/List Toggle & Categories */}
           <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold tracking-[0.14em] text-ink-soft uppercase">
+                Filter
+              </span>
+              <select
+                value={selectedCategory}
+                onChange={(event) => setSelectedCategory(event.target.value)}
+                className="max-w-[16rem] border border-black/10 bg-paper px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase"
+              >
+                <option value="None">All posts</option>
+                <optgroup label="Categories">
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Topics">
+                  {topics.map((topic) => (
+                    <option key={topic} value={topic}>
+                      {topic}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
             {/* View Mode Toggle */}
             <div className="inline-flex border border-black/10 bg-paper p-1">
               <button
@@ -99,38 +102,6 @@ export default function Home() {
               </button>
             </div>
           </div>
-        </div>
-
-        {/* Category Filters */}
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-black/5 pb-6">
-          <span className="mr-2 text-[11px] font-semibold tracking-[0.14em] text-ink-soft uppercase">
-            Categories:
-          </span>
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("None")}
-            className={`px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase transition ${
-              selectedCategory === "None"
-                ? "bg-accent text-white"
-                : "border border-black/10 bg-paper text-ink hover:border-accent"
-            }`}
-          >
-            None
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase transition ${
-                selectedCategory.toLowerCase() === cat.toLowerCase()
-                  ? "bg-accent text-white"
-                  : "border border-black/10 bg-paper text-ink hover:border-accent"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
         </div>
 
         {/* Posts Rendering */}
